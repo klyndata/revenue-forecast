@@ -1,0 +1,12 @@
+# Publish only the anonymized app; everything else stays local.
+*
+!.gitignore
+!README.md
+!ui.R
+!server.R
+!global.R
+!more_work.R
+!modules/
+!modules/error_catching_mod.R
+!www/
+!www/report.css

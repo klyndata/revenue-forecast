@@ -1,0 +1,120 @@
+/* Example Business revenue model: report styles.
+   Principles: one accent (the reader's scenario), recessive chrome, text in text inks,
+   hairline rules, numbers aligned in tables only. */
+:root {
+  --ink: #1d1d1f;
+  --ink-2: #6e6e73;
+  --rule: #e5e5ea;
+  --band: #ececf0;
+  --projected: #48484a;
+  --scenario: #4f46a5;
+  --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+}
+
+body { background: #fff; color: var(--ink); -webkit-font-smoothing: antialiased; }
+.report { max-width: 1180px; margin: 0 auto; padding: 48px 24px 64px; }
+
+/* ---- Masthead */
+.kicker { font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.kicker a { color: var(--ink-2); text-decoration: none; font-weight: 600; }
+.masthead h1 { font-family: var(--serif); font-size: 2.5rem; font-weight: 500; line-height: 1.12; letter-spacing: -.01em; margin: 16px 0 12px; max-width: 26ch; }
+.dek { font-size: 1.1rem; line-height: 1.55; color: #3a3a3c; max-width: 62ch; margin-bottom: 24px; }
+
+h2 { font-family: var(--serif); font-size: 1.35rem; font-weight: 500; margin: 0; }
+section { margin-top: 44px; }
+.nav-underline { border-bottom: 1px solid var(--rule); }
+.nav-underline .nav-link { color: var(--ink-2); }
+.nav-underline .nav-link.active { color: var(--ink); }
+
+/* ---- Layout: assumptions on the left, results on the right */
+.layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 44px; margin-top: 22px; align-items: start; }
+.results > section:first-child { margin-top: 0; }
+
+/* ---- Controls */
+.controls { position: sticky; top: 16px; border-right: 1px solid var(--rule); padding-right: 24px; }
+.controls h2 { font-size: 1.15rem; margin-bottom: 2px; }
+.controls > a { font-size: .82rem; color: var(--scenario); display: inline-block; margin-bottom: 10px; }
+.group-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-2); margin: 12px 0 2px; }
+.controls .form-group { margin-bottom: 4px; }
+.controls label { font-size: .84rem; font-weight: 500; }
+.irs--shiny .irs-bar { background: var(--scenario); border-color: var(--scenario); }
+.irs--shiny .irs-single { background: var(--scenario); }
+.irs--shiny .irs-min, .irs--shiny .irs-max { background: transparent; color: var(--ink-2); }
+.equation { font-size: .82rem; color: var(--ink-2); margin: 0 0 6px; font-variant-numeric: tabular-nums; }
+.equation b { color: var(--ink); }
+
+/* ---- Lead: the finding in one sentence + three figures */
+.lead p { font-size: 1.12rem; line-height: 1.55; max-width: 60ch; margin-bottom: 18px; }
+.lead p.hint { font-size: .85rem; color: var(--ink-2); background: #f6f6f8; padding: 6px 10px; border-radius: 4px; }
+.numbers summary { cursor: pointer; font-weight: 650; }
+.fig h2 { margin-bottom: 4px; }
+.figures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.figure-stat { border-left: 2px solid var(--scenario); padding-left: 12px; }
+.figure-stat .v { font-size: 1.8rem; font-weight: 500; line-height: 1.1; }
+.figure-stat .l { font-size: .85rem; color: var(--ink-2); }
+.figure-stat .c { font-size: .8rem; color: var(--ink-2); margin-top: 2px; }
+
+/* ---- Figure (not .figure: Bootstrap reserves it) */
+.figure-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.figure-head a { font-size: .85rem; color: var(--scenario); }
+.key { font-size: .82rem; color: var(--ink-2); margin: 8px 0 4px; display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.ki { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.k { display: inline-block; width: 22px; }
+.k-band { height: 10px; background: var(--band); }
+.k-proj { height: 0; border-top: 1.5px solid var(--projected); }
+.k-you  { height: 0; border-top: 2.5px solid var(--scenario); }
+.panel-title { font-weight: 600; font-size: .92rem; margin-top: 6px; }
+.panel-sub { font-size: .8rem; color: var(--ink-2); }
+.caption { font-size: .82rem; color: var(--ink-2); max-width: 90ch; margin-top: 6px; }
+
+/* ---- Table */
+.table-wrap { overflow-x: auto; margin-top: 8px; }
+table.num { border-collapse: collapse; font-size: .8rem; font-variant-numeric: tabular-nums; white-space: nowrap; width: 100%; }
+table.num th, table.num td { padding: 4px 8px; text-align: right; }
+table.num th:first-child, table.num td:first-child { text-align: left; }
+table.num thead tr:first-child th { font-weight: 600; border-bottom: 1px solid var(--rule); text-align: center; }
+table.num thead tr:last-child th { font-weight: 500; color: var(--ink-2); border-bottom: 1px solid var(--ink); }
+table.num tbody tr:last-child td { border-bottom: 1px solid var(--rule); }
+table.num .gs { border-left: 1px solid var(--rule); }
+table.num .you { font-weight: 650; }
+table.num .y0 td { color: var(--ink-2); }
+
+/* ---- Method + notes */
+.method ul { padding-left: 1.1rem; max-width: 80ch; margin: 8px 0 22px; }
+.method li { margin-bottom: 4px; }
+.note { border-top: 1px solid var(--rule); padding: 8px 0; max-width: 80ch; }
+.note summary { cursor: pointer; font-weight: 500; }
+.note div { color: var(--ink-2); margin-top: 6px; font-size: .9rem; }
+
+/* ---- Before clearance timeline */
+.timeline ol { list-style: none; padding: 0; margin-top: 14px; max-width: 80ch; }
+.timeline ol > li { display: grid; grid-template-columns: 140px 1fr; gap: 20px; border-top: 1px solid var(--rule); padding: 14px 0; }
+.timeline .when { font-size: .85rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.timeline h3 { font-size: 1rem; font-weight: 600; margin: 0 0 4px; }
+.timeline ul { padding-left: 1.1rem; margin: 4px 0 0; }
+.timeline ul.done { list-style: "\2713\00a0\00a0"; }
+
+.source { margin-top: 36px; padding-top: 10px; border-top: 1px solid var(--rule); font-size: .8rem; color: var(--ink-2); }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; gap: 24px; }
+  .controls { position: static; border-right: none; padding-right: 0; border-bottom: 1px solid var(--rule); padding-bottom: 10px; }
+  .figures { grid-template-columns: 1fr; }
+  .timeline ol > li { grid-template-columns: 1fr; gap: 4px; }
+}
+
+
+/* ---- Patients: unit chart (filled squares fill column by column, bottom-up, so equal counts look equal) */
+.waffles { display: grid; grid-template-columns: repeat(4, max-content); gap: 16px 40px; margin-top: 10px; }
+.waffle { display: grid; grid-template-columns: repeat(10, 11px); grid-template-rows: repeat(10, 11px);
+          grid-auto-flow: column; gap: 2px; transform: scaleY(-1); }
+.waffle span { background: var(--band); border-radius: 1px; }
+.waffle span.on { background: var(--projected); }
+.waffle-case.you .waffle span.on { background: var(--scenario); }
+.waffle-label { font-size: .88rem; margin-top: 6px; }
+.waffle-sub { font-size: .8rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) { .waffles { grid-template-columns: repeat(2, max-content); } }
+
+.more-work { margin-top: 8px; }
+.more-work a { color: var(--ink-2); }
+.more-work a:hover { color: var(--scenario); }
