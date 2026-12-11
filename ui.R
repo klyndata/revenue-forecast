@@ -16,7 +16,7 @@ ui <- bslib::page_fluid(
                                        "Helvetica Neue", "Arial", "sans-serif"),
     "font-size-base" = "0.94rem", "border-radius" = "4px"
   ),
-  tags$head(tags$link(rel = "stylesheet", href = "report.css")),
+  tags$head(tags$link(rel = "stylesheet", href = "report.css"), visit_beacon("revenue-forecast")),
   error_cathing_mod_ui("error_catching"),
 
   div(class = "report",
