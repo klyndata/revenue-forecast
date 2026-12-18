@@ -1,22 +1,16 @@
 # ---------------------------- libraries (only what the app uses)
 suppressPackageStartupMessages({
   library(shiny)
-  library(bslib)
   library(shinydisconnect)
   library(dplyr)
   library(plotly)
 })
 
-# ---------------------------------- Visual standard (one place for every color/size the app uses)
-viz <- list(
-  ink       = "#1d1d1f",  # primary text
-  ink_2     = "#6e6e73",  # secondary text, axis labels
-  rule      = "#e5e5ea",  # axis lines, table rules
-  grid      = "#f0f0f3",  # gridlines (recessive)
-  band      = "#ececf0",  # low-high range
-  projected = "#48484a",  # Example Business's projected case (neutral reference)
-  scenario  = "#4f46a5",  # the reader's scenario (the one accent; brand purple, darkened for contrast)
-  font      = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+# ---------------------------------- The three measures: label and chart colors (Fluent palette)
+measures <- list(
+  AGR     = list(label = "Gross revenue",  color = "#0078d4", band = "rgba(0,120,212,0.14)"),
+  ANR     = list(label = "Net revenue 1",  color = "#038387", band = "rgba(3,131,135,0.14)"),
+  `ANR 2` = list(label = "Net revenue 2",  color = "#8764b8", band = "rgba(135,100,184,0.16)")
 )
 
 # Projected-case defaults (also what "Reset" returns the sliders to)
@@ -62,8 +56,6 @@ y0_dat <- dplyr::tibble(
   `ANR 2 - Variable` = 13220553
 )
 
-variable_cols <- c("MP - Variable", "AGR - Variable", "ANR - Variable", "ANR 2 - Variable")
-
 # ---------------------------------- Projection model (pure function, same formulas as before)
 build_projections <- function(reimburse_code_months, market_pen,
                               reimbursement_per_test, share_of_reimbursement,
@@ -96,49 +88,33 @@ build_projections <- function(reimburse_code_months, market_pen,
     dplyr::arrange(`Year After IVD`)
 }
 
-# ---------------------------------- Small-multiple panel
-# One panel per measure, all on the same y-axis so they can be compared directly.
-# Trace order matters: the reader's scenario is trace index 3 and is updated in place via plotlyProxy.
-fmt_m <- function(x, digits = 1) paste0("$", formatC(x / 1e6, format = "f", digits = digits, big.mark = ","), "M")
+# ---------------------------------- One chart per measure, all on the same log axis
+# Trace order matters: "Your scenario" is trace index 3 and is updated in place via plotlyProxy.
+short_year <- function(x) sub(" \\(Post IVD\\)", "", x)
 
-panel_plot <- function(d, prefix, y_max, log_scale, reimburse_year, height = 250) {
-  x <- sub(" \\(Post IVD\\)", "", d$`Year After IVD`)
+panel_plot <- function(d, prefix) {
+  m <- measures[[prefix]]
   y <- function(col) d[[paste(prefix, "-", col)]] / 1e6
-  hov <- function(lab) paste0(lab, ": $%{y:,.1f}M<extra></extra>")
-  step_x <- reimburse_year + 0.5   # code takes effect from year (reimburse_year + 1)
-  yaxis <- list(title = NULL, gridcolor = viz$grid, zeroline = FALSE, showline = FALSE,
-                tickprefix = "$", tickformat = ",.0f", ticks = "", fixedrange = TRUE)
-  yaxis <- if (log_scale) {
-    c(yaxis, list(type = "log", range = log10(c(5, y_max / 1e6 * 1.15)),
-                  tickvals = c(10, 30, 100, 300, 1000, 3000)))
-  } else {
-    c(yaxis, list(range = c(0, y_max / 1e6 * 1.05)))
+  add <- function(p, col, name, ...) {
+    add_trace(p, y = y(col), type = "scatter", mode = "lines", name = name,
+              hovertemplate = paste0(name, ": $%{y:,.0f}M<extra></extra>"), ...)
   }
-  plotly::plot_ly(x = x, height = height) %>%
-    add_trace(y = y("High"), type = "scatter", mode = "lines", name = "High case",
-              line = list(color = "transparent"), hovertemplate = hov("High case")) %>%
-    add_trace(y = y("Low"), type = "scatter", mode = "lines", name = "Low case",
-              fill = "tonexty", fillcolor = viz$band, line = list(color = "transparent"),
-              hovertemplate = hov("Low case")) %>%
-    add_trace(y = y("Projected"), type = "scatter", mode = "lines", name = "Projected",
-              line = list(color = viz$projected, width = 1.5), hovertemplate = hov("Projected")) %>%
-    add_trace(y = y("Variable"), type = "scatter", mode = "lines", name = "Your scenario",
-              line = list(color = viz$scenario, width = 2.5), hovertemplate = hov("Your scenario")) %>%
+  plotly::plot_ly(x = short_year(d$`Year After IVD`)) %>%
+    add("High", "High", line = list(color = "transparent")) %>%
+    add("Low", "Low", fill = "tonexty", fillcolor = m$band, line = list(color = "transparent")) %>%
+    add("Projected", "Projected", line = list(color = m$color, width = 2.5)) %>%
+    add("Variable", "Your scenario", line = list(color = "#323130", width = 2, dash = "dash")) %>%
     layout(
       showlegend = FALSE,
-      font = list(family = viz$font, size = 11, color = viz$ink_2),
       paper_bgcolor = "#ffffff", plot_bgcolor = "#ffffff",
-      margin = list(l = 52, r = 8, t = 22, b = 28),
+      font = list(family = "Segoe UI, -apple-system, Helvetica Neue, sans-serif", size = 12, color = "#605e5c"),
+      margin = list(l = 52, r = 8, t = 8, b = 40),
       hovermode = "x unified",
-      hoverlabel = list(font = list(family = viz$font, size = 12)),
-      xaxis = list(title = NULL, showgrid = FALSE, zeroline = FALSE, fixedrange = TRUE,
-                   showline = TRUE, linecolor = viz$rule, ticks = ""),
-      yaxis = yaxis,
-      shapes = list(list(type = "line", xref = "x", yref = "paper", x0 = step_x, x1 = step_x,
-                         y0 = 0, y1 = 1, line = list(color = viz$rule, width = 1))),
-      annotations = list(list(xref = "x", yref = "paper", x = step_x, y = 1.0, yanchor = "bottom",
-                              xanchor = "left", showarrow = FALSE,
-                              text = "\u2192 payment code in place", font = list(size = 10, color = viz$ink_2)))
+      xaxis = list(title = list(text = "Years after IVD", font = list(size = 12)),
+                   gridcolor = "#edebe9", zeroline = FALSE, fixedrange = TRUE),
+      yaxis = list(title = "", type = "log", range = c(0.9, 3.7), tickvals = c(10, 100, 1000),
+                   tickprefix = "$", ticksuffix = "M", tickformat = ",.0f",
+                   gridcolor = "#edebe9", zeroline = FALSE, fixedrange = TRUE)
     ) %>%
     config(displayModeBar = FALSE)
 }

@@ -1,16 +1,18 @@
 # Revenue forecast
 
-An interactive revenue forecast for a diagnostics company, redesigned after an audit of the original model.
+An interactive financial model for a diagnostics company. Move the sliders to see how price, market share and costs change revenue over eight years.
 
 **Live:** https://jakeklyn.shinyapps.io/revenue-forecast/
 
-- Patients first: the headline and the waffle grids show how many eligible patients are tested before any revenue figure.
-- Honest scales: one linear axis, the company's low-to-high range as a band, and the reader's scenario as the single accent line.
-- Every number was checked against the original model across 192 slider combinations; the only intended change wires up the support-cost slider, which previously did nothing.
-- Slider changes update the chart in place (about 5 ms instead of 86 ms).
+- Six assumptions in one row, with the resulting revenue per test right below.
+- Three charts on the same log scale: gross revenue, revenue after COGS, and revenue after COGS, sales and support. Each shows the low-to-high range, the projected case and your scenario.
+- Slider changes update the charts in place instead of redrawing them.
+- Every projection is also in a table and a CSV download.
+
+The look is inspired by Appsilon's [shiny.fluent](https://github.com/Appsilon/shiny.fluent) demo, done here with plain Shiny and CSS.
 
 The company and its products are anonymized ("Example Business", "Test A", "Test B"). The underlying financial data is not included.
 
-Built with R, Shiny, bslib and plotly. Run locally with `shiny::runApp()`.
+Built with R, Shiny and plotly. Run locally with `shiny::runApp()`.
 
-More work: https://jakeklyn.shinyapps.io/portfolio/
+More work: https://jakeklyn.com/
